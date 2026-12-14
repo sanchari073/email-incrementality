@@ -29,6 +29,63 @@ def test_smd() -> None:
         raise AssertionError("smd() should raise when both groups are constant with different means")
 
 
+def test_two_proportion_ztest() -> None:
+    # 60/100 vs 50/100. Pooled rate 0.55, so the pooled SE is sqrt(0.55 * 0.45 * 0.02).
+    r = stats_utils.two_proportion_ztest(60, 100, 50, 100)
+    z = 0.1 / math.sqrt(0.55 * 0.45 * 0.02)
+    assert math.isclose(r["diff"], 0.1)
+    assert math.isclose(r["z"], z)
+    assert math.isclose(r["p_value"], math.erfc(z / math.sqrt(2)))  # two-sided normal tail
+    # The CI uses the unpooled SE: sqrt(0.6 * 0.4 / 100 + 0.5 * 0.5 / 100) = 0.07.
+    assert math.isclose(r["ci_low"], 0.1 - 1.959963984540054 * 0.07)
+    assert math.isclose(r["ci_high"], 0.1 + 1.959963984540054 * 0.07)
+    # Equal rates give z = 0 and p = 1.
+    assert stats_utils.two_proportion_ztest(5, 50, 5, 50)["p_value"] == 1.0
+
+
+def test_welch_ttest() -> None:
+    # Means 2.5 vs 6. Squared standard errors: (5/3)/4 = 5/12 and 10/5 = 2.
+    r = stats_utils.welch_ttest([1, 2, 3, 4], [2, 4, 6, 8, 10])
+    se2 = 5 / 12 + 2
+    dof = se2 ** 2 / ((5 / 12) ** 2 / 3 + 2 ** 2 / 4)
+    assert math.isclose(r["diff"], -3.5)
+    assert math.isclose(r["t"], -3.5 / math.sqrt(se2))
+    assert math.isclose(r["df"], dof)
+    assert 0.05 < r["p_value"] < 0.10  # t of about -2.25 on about 5.5 df
+    assert r["ci_low"] < -3.5 < r["ci_high"] and math.isclose(r["ci_low"] + r["ci_high"], -7.0)
+
+
+def test_bootstrap() -> None:
+    groups = {"a": [[1.0, 0.0]] * 10 + [[3.0, 1.0]] * 10, "b": [5.0] * 30}
+    first = stats_utils.bootstrap_means(groups, n_resamples=200, seed=42, chunk_size=64)
+    second = stats_utils.bootstrap_means(groups, n_resamples=200, seed=42, chunk_size=64)
+    # Same seed, same draws; one row per resample and one column per metric.
+    assert all((first[k] == second[k]).all() for k in groups)
+    assert first["a"].shape == (200, 2) and first["b"].shape == (200, 1)
+    # A constant group always resamples to its constant; means stay inside the data's range.
+    assert (first["b"] == 5.0).all()
+    assert first["a"][:, 0].min() >= 1.0 and first["a"][:, 0].max() <= 3.0
+    # Percentile CI is the 2.5th and 97.5th percentile of the samples.
+    low, high = stats_utils.percentile_ci(range(1, 102))
+    assert math.isclose(low, 3.5) and math.isclose(high, 98.5)
+
+
+def test_holm() -> None:
+    # Sorted 0.01, 0.03, 0.04 become 0.03, 0.06, 0.04; the running max makes the last 0.06.
+    adjusted = stats_utils.holm([0.01, 0.04, 0.03])
+    assert all(math.isclose(a, b) for a, b in zip(adjusted, [0.03, 0.06, 0.06]))
+    # Adjusted values are capped at 1.
+    assert list(stats_utils.holm([0.5, 0.6])) == [1.0, 1.0]
+
+
+ALL_TESTS = [test_smd, test_two_proportion_ztest, test_welch_ttest, test_bootstrap, test_holm]
+
+
+def run_all() -> None:
+    for test in ALL_TESTS:
+        test()
+        print(f"{test.__name__} passed")
+
+
 if __name__ == "__main__":
-    test_smd()
-    print("test_smd passed")
+    run_all()
