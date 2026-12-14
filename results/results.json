@@ -98,5 +98,17 @@
   "cuped_spend_womens_vs_control_ci_width_after": 0.5108197149854501,
   "cuped_conversion_womens_vs_control_variance_reduction_pct": 0.0637132945869534,
   "cuped_conversion_womens_vs_control_ci_width_before": 0.00322493028987691,
-  "cuped_conversion_womens_vs_control_ci_width_after": 0.0032239100058266204
+  "cuped_conversion_womens_vs_control_ci_width_after": 0.0032239100058266204,
+  "mde_conv_abs_mens_vs_control": 0.002048069804192255,
+  "mde_conv_rel_mens_vs_control": 0.3576735676075425,
+  "mde_conv_abs_alpha_0p025_mens_vs_control": 0.0022538126770752266,
+  "mde_conv_rel_alpha_0p025_mens_vs_control": 0.3936043680144654,
+  "mde_conv_abs_womens_vs_control": 0.002046153705424441,
+  "mde_conv_rel_womens_vs_control": 0.3573389413751896,
+  "mde_conv_abs_alpha_0p025_womens_vs_control": 0.0022517040928440703,
+  "mde_conv_rel_alpha_0p025_womens_vs_control": 0.39323612624701443,
+  "required_n_per_arm_conv_rel_lift_05pct": 1117393,
+  "required_n_per_arm_conv_rel_lift_10pct": 286118,
+  "required_n_per_arm_conv_rel_lift_20pct": 74911,
+  "required_n_per_arm_conv_rel_lift_50pct": 13606
 }

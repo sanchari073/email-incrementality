@@ -100,7 +100,36 @@ def test_cuped_adjust() -> None:
             raise AssertionError(f"expected ValueError for y={bad_y}, x={bad_x}")
 
 
-ALL_TESTS = [test_smd, test_two_proportion_ztest, test_welch_ttest, test_bootstrap, test_holm, test_cuped_adjust]
+def test_mde_two_proportions() -> None:
+    # p = 0.5, 100 per arm, alpha 0.05, power 0.80: z = 1.959964 + 0.841621 = 2.801585,
+    # sqrt(0.25 * (1/100 + 1/100)) = 0.0707107, so MDE = 2.801585 * 0.0707107 = 0.198101.
+    assert math.isclose(stats_utils.mde_two_proportions(0.5, 100, 100), 0.198101, abs_tol=1e-6)
+    # Four times the customers halves the MDE.
+    assert math.isclose(stats_utils.mde_two_proportions(0.5, 400, 400), 0.198101 / 2, abs_tol=1e-6)
+    for bad in [(0.0, 100, 100), (0.5, 0, 100)]:
+        try:
+            stats_utils.mde_two_proportions(*bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"expected ValueError for {bad}")
+
+
+def test_required_n_per_arm() -> None:
+    # 50% -> 60% (a 20% relative lift): 2.801585^2 = 7.848879; variance 0.25 + 0.24 = 0.49;
+    # 7.848879 * 0.49 / 0.1^2 = 384.595, rounded up to 385 per arm.
+    assert stats_utils.required_n_per_arm(0.5, 0.20) == 385
+    for bad in [(0.5, 0.0), (0.6, 1.0)]:
+        try:
+            stats_utils.required_n_per_arm(*bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"expected ValueError for {bad}")
+
+
+ALL_TESTS = [test_smd, test_two_proportion_ztest, test_welch_ttest, test_bootstrap, test_holm, test_cuped_adjust,
+             test_mde_two_proportions, test_required_n_per_arm]
 
 
 def run_all() -> None:

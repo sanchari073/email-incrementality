@@ -159,3 +159,49 @@ def cuped_adjust(y, x) -> tuple:
         raise ValueError("x is constant, so theta = cov(y, x) / var(x) is undefined")
     theta = float(np.cov(y_arr, x_arr, ddof=1)[0, 1] / var_x)
     return y_arr - theta * (x_arr - x_arr.mean()), theta
+
+
+def _z_alpha_plus_z_power(alpha: float, power: float) -> float:
+    if not (0 < alpha < 1 and 0 < power < 1):
+        raise ValueError(f"alpha and power must be between 0 and 1, got alpha={alpha}, power={power}")
+    return float(stats.norm.ppf(1 - alpha / 2) + stats.norm.ppf(power))
+
+
+def mde_two_proportions(p_control: float, n_control: int, n_treated: int,
+                        alpha: float = 0.05, power: float = 0.80) -> float:
+    """Minimum detectable effect (absolute) for a two-sided two-proportion test.
+
+    MDE = (z_{1 - alpha/2} + z_{power}) * sqrt(p * (1 - p) * (1/n_control + 1/n_treated)),
+    with p the control (baseline) rate. It's the smallest true lift that a test with these
+    arm sizes would flag as significant with probability `power`. I use the baseline
+    variance for both arms because the treatment rate is what's unknown; a real lift adds a
+    little variance, so this is slightly optimistic. Like most textbook versions, the
+    formula ignores the tiny chance of a significant result in the wrong direction.
+
+    Returns the absolute MDE as a fraction (multiply by 100 for percentage points).
+    """
+    if not 0 < p_control < 1:
+        raise ValueError(f"p_control must be between 0 and 1, got {p_control}")
+    if n_control <= 0 or n_treated <= 0:
+        raise ValueError(f"Arm sizes must be positive, got {n_control} and {n_treated}")
+    z = _z_alpha_plus_z_power(alpha, power)
+    return z * float(np.sqrt(p_control * (1 - p_control) * (1 / n_control + 1 / n_treated)))
+
+
+def required_n_per_arm(p_control: float, relative_lift: float,
+                       alpha: float = 0.05, power: float = 0.80) -> int:
+    """Customers needed in each of two equal arms to detect a given relative lift in a rate.
+
+    n = (z_{1 - alpha/2} + z_{power})^2 * (p_c * (1 - p_c) + p_t * (1 - p_t)) / (p_t - p_c)^2,
+    with p_t = p_c * (1 + relative_lift). Here the target treatment rate is known, so each
+    arm gets the variance at its own rate. Rounded up, since a fraction of a customer
+    doesn't exist. Two-sided test; the wrong-direction tail is ignored, as in the MDE.
+    """
+    if not 0 < p_control < 1:
+        raise ValueError(f"p_control must be between 0 and 1, got {p_control}")
+    p_treated = p_control * (1 + relative_lift)
+    if relative_lift == 0 or not 0 < p_treated < 1:
+        raise ValueError(f"relative_lift must be non-zero and keep the treatment rate in (0, 1), got {relative_lift}")
+    z = _z_alpha_plus_z_power(alpha, power)
+    variance = p_control * (1 - p_control) + p_treated * (1 - p_treated)
+    return int(np.ceil(z ** 2 * variance / (p_treated - p_control) ** 2))
