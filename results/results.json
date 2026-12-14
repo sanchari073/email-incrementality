@@ -163,5 +163,12 @@
     0.5
   ],
   "profit_per_1k_all_assumed": 150.80162703379224,
-  "profit_per_1k_targeted_assumed": 150.80162703379224
+  "profit_per_1k_targeted_assumed": 150.80162703379224,
+  "dq_spend_max": 499.0,
+  "dq_duplicate_extra_copies": 6562,
+  "dq_duplicate_extra_copies_pct": 10.253125,
+  "cuped_corr_history_spend": 0.021729000144139924,
+  "cuped_corr_history_conversion": 0.02940471820119372,
+  "top_segment_reference_name_exploratory": "newbie = 0, Womens vs No E-Mail",
+  "top_segment_reference_lift_exploratory": 0.0009318089434356032
 }
