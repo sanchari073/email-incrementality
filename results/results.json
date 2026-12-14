@@ -86,5 +86,17 @@
   "lift_spend_mens_vs_womens_rel_ci_low": 0.02703686955160349,
   "lift_spend_mens_vs_womens_rel_ci_high": 0.7011237569692346,
   "lift_spend_mens_vs_womens_p": 0.030468651185299227,
-  "lift_spend_mens_vs_womens_p_holm": null
+  "lift_spend_mens_vs_womens_p_holm": null,
+  "cuped_spend_mens_vs_control_variance_reduction_pct": 0.043694338230815255,
+  "cuped_spend_mens_vs_control_ci_width_before": 0.5693748466522582,
+  "cuped_spend_mens_vs_control_ci_width_after": 0.5692515718901869,
+  "cuped_conversion_mens_vs_control_variance_reduction_pct": 0.08875448798295604,
+  "cuped_conversion_mens_vs_control_ci_width_before": 0.003609871543766612,
+  "cuped_conversion_mens_vs_control_ci_width_after": 0.0036082815798652006,
+  "cuped_spend_womens_vs_control_variance_reduction_pct": 0.03599749273890396,
+  "cuped_spend_womens_vs_control_ci_width_before": 0.510910852105636,
+  "cuped_spend_womens_vs_control_ci_width_after": 0.5108197149854501,
+  "cuped_conversion_womens_vs_control_variance_reduction_pct": 0.0637132945869534,
+  "cuped_conversion_womens_vs_control_ci_width_before": 0.00322493028987691,
+  "cuped_conversion_womens_vs_control_ci_width_after": 0.0032239100058266204
 }

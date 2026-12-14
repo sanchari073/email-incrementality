@@ -133,3 +133,29 @@ def holm(p_values) -> np.ndarray:
     adjusted = np.empty(m)
     adjusted[order] = adjusted_sorted
     return adjusted
+
+
+def cuped_adjust(y, x) -> tuple:
+    """CUPED: subtract the part of an outcome that a pre-period covariate predicts.
+
+    theta = cov(y, x) / var(x) and y_cuped = y - theta * (x - mean(x)).
+
+    I pass every customer from all arms at once, so theta and mean(x) are pooled across
+    arms and every arm gets the same adjustment rule. Because x is measured before
+    treatment and arms are randomized, the adjustment has the same expected value in
+    every arm: it doesn't move the expected lift, it only removes noise that x explains.
+    Centering x at its mean keeps the overall mean of y unchanged.
+
+    Returns (y_cuped, theta).
+    """
+    y_arr = np.asarray(y, dtype=float)
+    x_arr = np.asarray(x, dtype=float)
+    if y_arr.ndim != 1 or x_arr.ndim != 1 or len(y_arr) != len(x_arr):
+        raise ValueError(f"y and x must be 1-D and the same length, got shapes {y_arr.shape} and {x_arr.shape}")
+    if len(y_arr) < 2 or not (np.isfinite(y_arr).all() and np.isfinite(x_arr).all()):
+        raise ValueError("y and x need at least 2 values and no NaN or infinite values")
+    var_x = x_arr.var(ddof=1)
+    if var_x == 0:
+        raise ValueError("x is constant, so theta = cov(y, x) / var(x) is undefined")
+    theta = float(np.cov(y_arr, x_arr, ddof=1)[0, 1] / var_x)
+    return y_arr - theta * (x_arr - x_arr.mean()), theta

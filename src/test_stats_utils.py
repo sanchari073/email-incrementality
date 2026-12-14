@@ -78,7 +78,29 @@ def test_holm() -> None:
     assert list(stats_utils.holm([0.5, 0.6])) == [1.0, 1.0]
 
 
-ALL_TESTS = [test_smd, test_two_proportion_ztest, test_welch_ttest, test_bootstrap, test_holm]
+def test_cuped_adjust() -> None:
+    # y = 2x + 1 exactly, so theta = 2 and CUPED removes all the variance: every value becomes mean(y) = 6.
+    y_cuped, theta = stats_utils.cuped_adjust([3, 5, 7, 9], [1, 2, 3, 4])
+    assert math.isclose(theta, 2.0), theta
+    assert all(math.isclose(v, 6.0) for v in y_cuped), y_cuped
+    # y is uncorrelated with x (cov = 0 by hand), so theta = 0 and y is unchanged.
+    y_cuped, theta = stats_utils.cuped_adjust([1, -1, -1, 1], [1, 2, 3, 4])
+    assert math.isclose(theta, 0.0, abs_tol=1e-12), theta
+    assert all(math.isclose(a, b) for a, b in zip(y_cuped, [1, -1, -1, 1])), y_cuped
+    # The adjustment keeps the mean of y.
+    y_cuped, _ = stats_utils.cuped_adjust([0, 0, 1, 5], [3, 1, 4, 1])
+    assert math.isclose(sum(y_cuped) / 4, 1.5), y_cuped
+    # It fails loudly on input it can't handle.
+    for bad_y, bad_x in [([1, 2, 3], [1, 2]), ([1, 2, 3], [5, 5, 5]), ([1, float("nan"), 3], [1, 2, 3])]:
+        try:
+            stats_utils.cuped_adjust(bad_y, bad_x)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"expected ValueError for y={bad_y}, x={bad_x}")
+
+
+ALL_TESTS = [test_smd, test_two_proportion_ztest, test_welch_ttest, test_bootstrap, test_holm, test_cuped_adjust]
 
 
 def run_all() -> None:
