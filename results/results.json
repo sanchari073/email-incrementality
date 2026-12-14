@@ -140,5 +140,28 @@
   "subgroup_recency_bucket_spend_joint_p": 0.6449888307736265,
   "subgroup_recency_bucket_spend_joint_p_holm": 1.0,
   "top_segment_name_exploratory": "newbie = 1, Womens vs No E-Mail",
-  "top_segment_lift_exploratory": 0.00527229169834824
+  "top_segment_lift_exploratory": 0.00527229169834824,
+  "uplift_comparison": "Mens E-Mail vs No E-Mail",
+  "qini_coefficient": -0.03972371583417491,
+  "best_k_deciles": 10,
+  "incr_conv_per_1k_all": 4.693366708385481,
+  "incr_conv_per_1k_targeted": 4.693366708385481,
+  "incr_spend_per_1k_all": 502.0040675844806,
+  "incr_spend_per_1k_targeted": 502.0040675844806,
+  "pct_incr_spend_captured_targeted": 100.0,
+  "pct_send_volume_targeted": 100.0,
+  "assumption_cost_per_email": 0.05,
+  "assumption_gross_margin": 0.4,
+  "assumption_cost_per_email_grid": [
+    0.01,
+    0.05,
+    0.1
+  ],
+  "assumption_gross_margin_grid": [
+    0.3,
+    0.4,
+    0.5
+  ],
+  "profit_per_1k_all_assumed": 150.80162703379224,
+  "profit_per_1k_targeted_assumed": 150.80162703379224
 }
