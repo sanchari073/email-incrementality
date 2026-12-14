@@ -134,7 +134,7 @@ ALLOWED = [
     r"0\.1 SMD band",  # balance threshold from the plan
     r"70% of the Mens and no-email customers|the other 30%",  # train/test split
     r"per 1,000 test customers",  # unit of the policy table
-    r"Python 3\.11",  # minimum Python version
+    r"Python 3\.12",  # minimum Python version
 ]
 
 NUMBER = re.compile(r"[-+]?\$?\d[\d,]*(?:\.\d+)?%?")

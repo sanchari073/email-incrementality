@@ -68,10 +68,10 @@ All numbers come from `results/results.json`, written by the notebook. Rate lift
 
 ## How to run
 
-Requires Python 3.11 or newer. The raw CSV is included in `data/raw/`, so no download is needed; if it's missing, the notebook downloads it with scikit-uplift.
+Requires Python 3.12 or newer. The raw CSV is included in `data/raw/`, so no download is needed; if it's missing, the notebook downloads it with scikit-uplift.
 
 ```bash
-python3.12 -m venv .venv
+python3.12 -m venv .venv   # any Python 3.12 or newer
 source .venv/bin/activate
 pip install -r requirements.txt
 
